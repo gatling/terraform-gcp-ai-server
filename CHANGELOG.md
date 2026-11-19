@@ -1,0 +1,6 @@
+- Deploy the Gatling AI Server as one Cloud Run service with exactly one instance, CPU always allocated, a 630 s request timeout and a startup probe on `/q/health/ready`.
+- Give the server its run.app URL as `GATLING_SERVER_PUBLIC_BASE_URL`, known before the service exists, and output it as `url`.
+- Read the model API key and the optional MCP request state key from Secret Manager, through a service account granted access to those secrets only.
+- Serve the server publicly with Cloud Run's invoker IAM check disabled instead of an `allUsers` binding: the server itself requires a Gatling Enterprise sign-in.
+- Pass any other server setting as an environment variable through `container.environment`.
+- Default to the image `docker.io/gatlingcorp/gatling-ai-server:latest`, with 1 CPU and 2 GiB of memory.
