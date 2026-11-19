@@ -1,0 +1,65 @@
+# Working in this repository
+
+A Terraform module that deploys gatling-ai-server, the MCP server customers self-host to convert JMeter test plans
+into Gatling simulations, on Google Cloud Run. It is published on the Terraform Registry as `gatling/ai-server/gcp`.
+
+## Where the design is
+
+- The vault task "Deploy gatling-ai-server on Google Cloud with a Terraform module (2026-11-19)", in
+  `gatling/gatling-agent-vault` (`Tasks/`): the design and its decisions.
+- The server's settings: `gatling-mcp-quarkus/application/gatling-ai-server/src/main/docker/README.md` in
+  `gatling/gatling-agent-poc`. Check a setting's name there before using it.
+- The public documentation: https://docs.gatling.io/ai/server/.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `versions.tf` | Terraform and google provider versions |
+| `variables.tf`, `outputs.tf` | Inputs (kebab-case) and outputs |
+| `main.tf` | The run.app URL and the container's environment and secrets |
+| `iam.tf` | The service account and its access to the secrets |
+| `cloud-run.tf` | The Cloud Run service |
+| `example/` | Every input, with the module from `../` |
+| `samples/EcommApp.zip` | A JMeter plan for a first conversion |
+
+## Checks
+
+```bash
+terraform fmt -check -recursive
+terraform init -backend=false && terraform validate
+cd example && terraform init -backend=false && terraform validate
+```
+
+The `build` workflow runs them on every pull request to `main`; an organization ruleset requires its `build` check.
+Delete `.terraform/` and `.terraform.lock.hcl` afterwards: they are ignored, never committed.
+
+## Conventions
+
+- Inputs are kebab-case objects with `optional()` defaults and one `validation` per rule, as in
+  `terraform-gcp-control-plane`. Resource names are snake_case.
+- A comment that relies on a Cloud Run behaviour quotes the Google Cloud page that states it.
+- Commit subjects are conventional, `type: summary` (`feat`, `fix`, `chore`, `docs`), with no scope.
+- A user-visible change adds one bullet to `CHANGELOG.md` in the same pull request. `CHANGELOG.md` is the next
+  release's notes, and holds `No changes` when there are none.
+- A pull request body follows the template of gatling-agent-poc's `pr` skill: the vault task line
+  (`Closes: [<Title> (YYYY-MM-DD)](<task URL>)`), then Merge Danger, TL;DR, Why, Sketch and Evidence.
+
+## Releasing
+
+Versions follow semver; the first release is `0.1.0`. Run the `Release` workflow by hand on `main` (Actions, Release,
+Run workflow) with the bump type, `minor` for `0.1.0`. It tags `v<version>`, creates the GitHub release with
+`CHANGELOG.md` as its notes, then resets `CHANGELOG.md` to `No changes`. A `*-milestone` bump only tags. The
+Registry publishes each `v<version>` tag.
+
+## Invariants a change must keep
+
+- Exactly one instance: `scaling` on the service with `min_instance_count = max_instance_count = 1`. The server
+  keeps its state in memory, and a second instance shares none of it.
+- CPU always allocated (`cpu_idle = false`), so a conversion keeps running between requests.
+- A request timeout of `630s`, 60 s above the longest tool call (`GATLING_SERVER_SYNC_TIMEOUT`, `PT9M30S`).
+- `GATLING_SERVER_PUBLIC_BASE_URL` equals the service's run.app URL,
+  `https://<name>-<project number>.<region>.run.app`, which `container.environment` cannot override.
+- Secrets come only from Secret Manager (`value_source.secret_key_ref`), never as plain values or inputs.
+- The data is ephemeral: the filesystem is in memory and the module mounts no volume. The README says it resets at
+  each restart.
