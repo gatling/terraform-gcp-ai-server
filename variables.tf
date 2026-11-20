@@ -1,9 +1,9 @@
-variable "project-id" {
+variable "project_id" {
   description = "ID of the Google Cloud project to deploy the server in."
   type        = string
 
   validation {
-    condition     = length(var.project-id) > 0
+    condition     = length(var.project_id) > 0
     error_message = "The project ID must not be empty."
   }
 }
@@ -86,15 +86,15 @@ variable "server" {
   description = "Server configuration: the model endpoint, and the Secret Manager secrets the server reads."
   type = object({
     model = object({
-      base-url       = string
+      base_url       = string
       name           = string
-      api-key-secret = string
+      api_key_secret = string
     })
-    request-state-key-secret = optional(string)
+    request_state_key_secret = optional(string)
   })
 
   validation {
-    condition     = can(regex("^https?://", var.server.model.base-url))
+    condition     = can(regex("^https?://", var.server.model.base_url))
     error_message = "The model base URL must start with https:// (or http:// with GATLING_MODEL_ENDPOINT_ALLOW_PLAIN_HTTP set to true)."
   }
 
@@ -104,17 +104,17 @@ variable "server" {
   }
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9_-]{1,255}$", var.server.model.api-key-secret))
+    condition     = can(regex("^[A-Za-z0-9_-]{1,255}$", var.server.model.api_key_secret))
     error_message = "The model API key secret must be the name of a Secret Manager secret in the project: 1-255 letters, digits, hyphens, and underscores."
   }
 
   validation {
-    condition     = var.server.request-state-key-secret == null || can(regex("^[A-Za-z0-9_-]{1,255}$", var.server.request-state-key-secret))
+    condition     = var.server.request_state_key_secret == null || can(regex("^[A-Za-z0-9_-]{1,255}$", var.server.request_state_key_secret))
     error_message = "The request state key secret must be the name of a Secret Manager secret in the project: 1-255 letters, digits, hyphens, and underscores."
   }
 }
 
-variable "deletion-protection" {
+variable "deletion_protection" {
   description = "Whether Terraform refuses to delete the Cloud Run service."
   type        = bool
   default     = false

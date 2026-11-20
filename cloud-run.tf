@@ -1,9 +1,9 @@
 resource "google_cloud_run_v2_service" "server" {
-  project             = var.project-id
+  project             = var.project_id
   name                = var.name
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_ALL"
-  deletion_protection = var.deletion-protection
+  deletion_protection = var.deletion_protection
   labels              = var.labels
 
   # Public without an allUsers binding, which the domain restricted sharing policy refuses: the server itself requires
