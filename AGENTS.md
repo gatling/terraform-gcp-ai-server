@@ -33,9 +33,10 @@ Delete `.terraform/` and `.terraform.lock.hcl` afterwards: they are ignored, nev
 
 ## Conventions
 
-- Every name is snake_case, as [Terraform's style guide](https://developer.hashicorp.com/terraform/language/style) says:
-  inputs, the attributes of object inputs, outputs, locals and resources. Inputs are objects with `optional()` defaults
-  and one `validation` per rule, as in `terraform-gcp-control-plane`, whose kebab-case names this module drops.
+- Every name is snake_case: inputs, the attributes of object inputs, outputs, locals and resources. Terraform's
+  [style guide](https://developer.hashicorp.com/terraform/language/style) separates words with underscores in the
+  names of resources, variables, outputs and locals. Inputs are objects with `optional()` defaults and one `validation`
+  per rule, as in `terraform-gcp-control-plane`, whose kebab-case names this module drops.
 - A comment that relies on a Cloud Run behaviour quotes the Google Cloud page that states it.
 - Commit subjects are conventional, `type: summary` (`feat`, `fix`, `chore`, `docs`), with no scope.
 - A user-visible change adds one bullet to `CHANGELOG.md` in the same pull request. `CHANGELOG.md` is the next
