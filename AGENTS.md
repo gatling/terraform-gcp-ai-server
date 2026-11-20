@@ -3,12 +3,9 @@
 A Terraform module that deploys gatling-ai-server, the MCP server customers self-host to convert JMeter test plans
 into Gatling simulations, on Google Cloud Run. It is published on the Terraform Registry as `gatling/ai-server/gcp`.
 
-## Where the design is
+## Where the settings are
 
-- The vault task "Deploy gatling-ai-server on Google Cloud with a Terraform module (2026-11-19)", in
-  `gatling/gatling-agent-vault` (`Tasks/`): the design and its decisions.
-- The server's settings: `gatling-mcp-quarkus/application/gatling-ai-server/src/main/docker/README.md` in
-  `gatling/gatling-agent-poc`. Check a setting's name there before using it.
+- The server's settings: the [configuration reference](https://docs.gatling.io/ai/server/configuration/). Check a setting's name there before using it.
 - The public documentation: https://docs.gatling.io/ai/server/.
 
 ## Layout
@@ -42,8 +39,7 @@ Delete `.terraform/` and `.terraform.lock.hcl` afterwards: they are ignored, nev
 - Commit subjects are conventional, `type: summary` (`feat`, `fix`, `chore`, `docs`), with no scope.
 - A user-visible change adds one bullet to `CHANGELOG.md` in the same pull request. `CHANGELOG.md` is the next
   release's notes, and holds `No changes` when there are none.
-- A pull request body follows the template of gatling-agent-poc's `pr` skill: the vault task line
-  (`Closes: [<Title> (YYYY-MM-DD)](<task URL>)`), then Merge Danger, TL;DR, Why, Sketch and Evidence.
+- Pull request bodies hold the sections Merge Danger, TL;DR, Why, Sketch and Evidence, in that order.
 - Dependabot's pull requests are squashed and merged by the `Auto Merge` workflow once their `Build` passes.
 - `main` requires signed commits: the `Release` workflow makes its commits through GitHub's API, which signs them
   (`.github/scripts/commit-via-api.sh`), never with `git push`.
