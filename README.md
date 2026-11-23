@@ -97,7 +97,7 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 | `container.image`                 | Server image                                                                                                                                                                                            | `string`      | `"docker.io/gatlingcorp/gatling-ai-server:latest"` | no       |
 | `container.cpu`                   | CPU limit: `1`, `2`, `4`, `6` or `8`                                                                                                                                                                    | `string`      | `"1"`                                            | no       |
 | `container.memory`                | Memory limit, shared with the in-memory filesystem (see [Data and restarts](#data-and-restarts)), in `Mi` or `Gi`, within Cloud Run's range for the CPU: `512Mi` to `4Gi` for 1 CPU, `512Mi` to `8Gi` for 2, `2Gi` to `16Gi` for 4, `4Gi` to `24Gi` for 6, `4Gi` to `32Gi` for 8 | `string`      | `"2Gi"`                                          | no       |
-| `container.environment`           | Other [server settings](https://docs.gatling.io/ai/server/configuration/), as environment variables: the conversion history, the limits, the logs                                                       | `map(string)` | `{}`                                             | no       |
+| `container.environment`           | Other [server settings](https://docs.gatling.io/ai/server/configuration/), as environment variables: the limits, the logs                                                                               | `map(string)` | `{}`                                             | no       |
 | `deletion_protection`             | Whether Terraform refuses to delete the Cloud Run service                                                                                                                                               | `bool`        | `false`                                          | no       |
 | `labels`                          | Labels to put on the Cloud Run service                                                                                                                                                                  | `map(string)` | `{}`                                             | no       |
 
@@ -116,14 +116,13 @@ secret there. It cannot set the variables the module sets.
 
 ## Data and restarts
 
-The server's data resets at each restart: this module keeps no persistent storage.
+The server keeps nothing across a restart: this module keeps no persistent storage. A restart loses the conversions in
+progress, the uploads and the download links, which the server keeps in memory. It also resets the day's model token
+count, so the model token quota starts over.
 
-- [Cloud Run's filesystem](https://docs.cloud.google.com/run/docs/container-contract) is in memory. The server's
-  SQLite file (the model token counts and the audit trail) and, with the conversion history on
-  (`GATLING_CONVERSIONS_HISTORY_ENABLED`), the conversions' folders count against the memory limit and are lost when
-  the instance stops. Conversions in progress, uploads and downloads live in the server's memory anyway.
+- [Cloud Run's filesystem](https://docs.cloud.google.com/run/docs/container-contract) is in memory. What the server
+  writes to it counts against the memory limit and is lost when the instance stops.
 - The JVM's heap can grow to 75 % of the memory limit, and the filesystem shares the rest with the JVM's other memory.
-  With the conversion history on, raise `container.memory`; above `4Gi`, raise `container.cpu` too.
 - The instance restarts at every change that makes a new revision, such as a new image or setting, and whenever
   Cloud Run restarts it: ["Minimum instances can be restarted at any time."](https://docs.cloud.google.com/run/docs/configuring/min-instances)
 - The service has one instance, but Cloud Run's maximum
