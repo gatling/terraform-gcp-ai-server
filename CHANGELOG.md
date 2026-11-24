@@ -4,3 +4,4 @@
 - Serve the server publicly with Cloud Run's invoker IAM check disabled instead of an `allUsers` binding: the server itself requires a Gatling Enterprise sign-in.
 - Pass any other server setting as an environment variable through `container.environment`.
 - Default to the image `docker.io/gatlingcorp/gatling-ai-server:latest`, with 1 CPU and 2 GiB of memory.
+- Mount no volume: the server keeps nothing across a restart, and the README lists what a restart resets.
