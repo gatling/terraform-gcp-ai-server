@@ -46,7 +46,7 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
    ```hcl
    module "ai_server" {
      source  = "gatling/ai-server/gcp"
-     version = "0.1.0"
+     version = "~> 0.1"
 
      project_id = "<ProjectId>"
      region     = "europe-west1"

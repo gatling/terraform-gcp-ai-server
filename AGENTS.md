@@ -1,7 +1,8 @@
 # Working in this repository
 
 A Terraform module that deploys gatling-ai-server, the MCP server customers self-host to convert JMeter test plans
-into Gatling simulations, on Google Cloud Run. It is published on the Terraform Registry as `gatling/ai-server/gcp`.
+into Gatling simulations, on Google Cloud Run. It is published on the Terraform Registry as `gatling/ai-server/gcp`
+from its first release.
 
 ## Where the settings are
 
@@ -50,8 +51,11 @@ Delete `.terraform/` and `.terraform.lock.hcl` afterwards: they are ignored, nev
 
 Versions follow semver; the first release is `0.1.0`. Run the `Release` workflow by hand on `main` (Actions, Release,
 Run workflow) with the bump type, `minor` for `0.1.0`. It tags `v<version>`, creates the GitHub release with
-`CHANGELOG.md` as its notes, then resets `CHANGELOG.md` to `No changes`. A `*-milestone` bump only tags. The
-Registry publishes each `v<version>` tag.
+`CHANGELOG.md` as its notes, then resets `CHANGELOG.md` to `No changes`. A `*-milestone` bump only tags. The first
+time, once `v0.1.0` exists, a person publishes the module on the Terraform Registry by hand, as its
+[publishing page](https://developer.hashicorp.com/terraform/registry/modules/publish) says (Upload, sign in with
+GitHub, select this repository, Publish Module); the Registry then publishes each later `v<version>` tag through the
+webhook that first publish registers on the repository.
 
 ## Invariants a change must keep
 
