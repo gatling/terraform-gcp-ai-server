@@ -5,7 +5,7 @@ Terraform module to deploy a [Gatling AI Server](https://docs.gatling.io/ai/serv
 Gatling AI Server is the MCP server that converts JMeter test plans into Gatling simulations for Gatling Enterprise
 users. Your team's AI assistants reach it over HTTPS and sign in with their Gatling Enterprise account.
 
-![Your users' AI assistant reaches Gatling AI Server in your Google Cloud project through Cloud Run's HTTPS run.app URL, which ends a request after 630 s; Cloud Run runs the single server instance as a service account that can only read the secrets you created in Secret Manager; the server's data folder is on Cloud Run's in-memory filesystem, which resets at each restart; the server sends code snippets to your model endpoint and validates tokens against Gatling's sign-in service, where users sign in from their browser](https://github.com/gatling/terraform-gcp-ai-server/raw/main/docs/architecture.png)
+![Your users' AI assistant reaches Gatling AI Server in your Google Cloud project through Cloud Run's HTTPS run.app URL, which ends a request after 630 s; Cloud Run runs the single server instance as a service account that can only read the secrets you created in Secret Manager; the server's data folder is on Cloud Run's in-memory filesystem; the server sends code snippets to your model endpoint and validates tokens against Gatling's sign-in service, where users sign in from their browser](https://github.com/gatling/terraform-gcp-ai-server/raw/main/docs/architecture.png)
 
 ## Features
 
