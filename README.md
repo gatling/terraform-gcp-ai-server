@@ -42,20 +42,20 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 2. Call the module from your Terraform configuration, with a pinned server version:
 
    ```hcl
-   module "ai-server" {
+   module "ai_server" {
      source  = "gatling/ai-server/gcp"
      version = "0.1.0"
 
-     project-id = "<ProjectId>"
+     project_id = "<ProjectId>"
      region     = "europe-west1"
 
      server = {
        model = {
-         base-url       = "https://<ModelEndpointHost>/v1"
+         base_url       = "https://<ModelEndpointHost>/v1"
          name           = "<ModelName>"
-         api-key-secret = "gatling-ai-model-api-key"
+         api_key_secret = "gatling-ai-model-api-key"
        }
-       request-state-key-secret = "gatling-ai-request-state-key"
+       request_state_key_secret = "gatling-ai-request-state-key"
      }
 
      container = {
@@ -64,7 +64,7 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
    }
 
    output "url" {
-     value = module.ai-server.url
+     value = module.ai_server.url
    }
    ```
 
@@ -87,21 +87,21 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 
 | Name                              | Description                                                                                                                                                                                             | Type          | Default                                          | Required |
 |-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|--------------------------------------------------|----------|
-| `project-id`                      | ID of the Google Cloud project to deploy the server in                                                                                                                                                  | `string`      |                                                  | yes      |
+| `project_id`                      | ID of the Google Cloud project to deploy the server in                                                                                                                                                  | `string`      |                                                  | yes      |
 | `region`                          | Cloud Run region, such as `europe-west1`                                                                                                                                                                | `string`      |                                                  | yes      |
 | `name`                            | Name of the Cloud Run service and of its service account: 6 to 30 lowercase letters, digits and hyphens, starting with a letter                                                                        | `string`      | `"gatling-ai-server"`                            | no       |
-| `server.model.base-url`           | Root of the OpenAI-compatible model endpoint, `GATLING_MODEL_ENDPOINT_BASE_URL`                                                                                                                         | `string`      |                                                  | yes      |
+| `server.model.base_url`           | Root of the OpenAI-compatible model endpoint, `GATLING_MODEL_ENDPOINT_BASE_URL`                                                                                                                         | `string`      |                                                  | yes      |
 | `server.model.name`               | Model's name at the provider, `GATLING_MODEL_ENDPOINT_MODEL`                                                                                                                                            | `string`      |                                                  | yes      |
-| `server.model.api-key-secret`     | Name of the Secret Manager secret that holds the model endpoint's API key, `GATLING_MODEL_ENDPOINT_API_KEY`                                                                                             | `string`      |                                                  | yes      |
-| `server.request-state-key-secret` | Name of the Secret Manager secret that holds the request state key, `GATLING_MCP_REQUEST_STATE_KEY`: at least 32 random bytes in base64. Without it, stateless MCP clients are asked no questions        | `string`      | `null`                                           | no       |
+| `server.model.api_key_secret`     | Name of the Secret Manager secret that holds the model endpoint's API key, `GATLING_MODEL_ENDPOINT_API_KEY`                                                                                             | `string`      |                                                  | yes      |
+| `server.request_state_key_secret` | Name of the Secret Manager secret that holds the request state key, `GATLING_MCP_REQUEST_STATE_KEY`: at least 32 random bytes in base64. Without it, stateless MCP clients are asked no questions        | `string`      | `null`                                           | no       |
 | `container.image`                 | Server image                                                                                                                                                                                            | `string`      | `"docker.io/gatlingcorp/gatling-ai-server:latest"` | no       |
 | `container.cpu`                   | CPU limit: `1`, `2`, `4`, `6` or `8`                                                                                                                                                                    | `string`      | `"1"`                                            | no       |
 | `container.memory`                | Memory limit, shared with the in-memory filesystem (see [Data and restarts](#data-and-restarts)), in `Mi` or `Gi`, within Cloud Run's range for the CPU: `512Mi` to `4Gi` for 1 CPU, `512Mi` to `8Gi` for 2, `2Gi` to `16Gi` for 4, `4Gi` to `24Gi` for 6, `4Gi` to `32Gi` for 8 | `string`      | `"2Gi"`                                          | no       |
 | `container.environment`           | Other [server settings](https://docs.gatling.io/ai/server/configuration/), as environment variables: the conversion history, the limits, the logs                                                       | `map(string)` | `{}`                                             | no       |
-| `deletion-protection`             | Whether Terraform refuses to delete the Cloud Run service                                                                                                                                               | `bool`        | `false`                                          | no       |
+| `deletion_protection`             | Whether Terraform refuses to delete the Cloud Run service                                                                                                                                               | `bool`        | `false`                                          | no       |
 | `labels`                          | Labels to put on the Cloud Run service                                                                                                                                                                  | `map(string)` | `{}`                                             | no       |
 
-The secrets are in the `project-id` project. The server reads their `latest` version when it starts, so a new version
+The secrets are in the `project_id` project. The server reads their `latest` version when it starts, so a new version
 takes effect at the next restart.
 
 `container.environment` is stored in plain text in the Terraform state and in the service's configuration: put no
@@ -112,7 +112,7 @@ secret there. It cannot set the variables the module sets.
 | Name                    | Description                                                                                                                                                        |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `url`                   | The server's `run.app` URL, `https://<name>-<project number>.<region>.run.app`, which the module gives the server as `GATLING_SERVER_PUBLIC_BASE_URL`. MCP clients connect to `<url>/mcp` |
-| `service-account-email` | Email of the service account the server runs as                                                                                                                    |
+| `service_account_email` | Email of the service account the server runs as                                                                                                                    |
 
 ## Data and restarts
 
@@ -153,7 +153,7 @@ The server's data resets at each restart: this module keeps no persistent storag
 terraform destroy
 ```
 
-With `deletion-protection = true`, set it to `false` and apply first. The secrets stay: delete them with
+With `deletion_protection = true`, set it to `false` and apply first. The secrets stay: delete them with
 `gcloud secrets delete`.
 
 ## Requirements

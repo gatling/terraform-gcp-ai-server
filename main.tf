@@ -1,5 +1,5 @@
 data "google_project" "project" {
-  project_id = var.project-id
+  project_id = var.project_id
 }
 
 locals {
@@ -11,14 +11,14 @@ locals {
 
   environment = merge(var.container.environment, {
     GATLING_SERVER_PUBLIC_BASE_URL  = local.public_base_url
-    GATLING_MODEL_ENDPOINT_BASE_URL = var.server.model.base-url
+    GATLING_MODEL_ENDPOINT_BASE_URL = var.server.model.base_url
     GATLING_MODEL_ENDPOINT_MODEL    = var.server.model.name
   })
 
   secrets = {
     for name, secret in {
-      GATLING_MODEL_ENDPOINT_API_KEY = var.server.model.api-key-secret
-      GATLING_MCP_REQUEST_STATE_KEY  = var.server.request-state-key-secret
+      GATLING_MODEL_ENDPOINT_API_KEY = var.server.model.api_key_secret
+      GATLING_MCP_REQUEST_STATE_KEY  = var.server.request_state_key_secret
     } : name => secret if secret != null
   }
 }

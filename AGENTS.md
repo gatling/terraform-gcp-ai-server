@@ -13,7 +13,7 @@ into Gatling simulations, on Google Cloud Run. It is published on the Terraform 
 | Path | What it is |
 |---|---|
 | `versions.tf` | Terraform and google provider versions |
-| `variables.tf`, `outputs.tf` | Inputs (kebab-case) and outputs |
+| `variables.tf`, `outputs.tf` | Inputs and outputs, in snake_case |
 | `main.tf` | The run.app URL and the container's environment and secrets |
 | `iam.tf` | The service account and its access to the secrets |
 | `cloud-run.tf` | The Cloud Run service |
@@ -33,8 +33,10 @@ Delete `.terraform/` and `.terraform.lock.hcl` afterwards: they are ignored, nev
 
 ## Conventions
 
-- Inputs are kebab-case objects with `optional()` defaults and one `validation` per rule, as in
-  `terraform-gcp-control-plane`. Resource names are snake_case.
+- Every name is snake_case: inputs, the attributes of object inputs, outputs, locals and resources. Terraform's
+  [style guide](https://developer.hashicorp.com/terraform/language/style) separates words with underscores in the
+  names of resources, variables, outputs and locals. Inputs are objects with `optional()` defaults and one `validation`
+  per rule, as in `terraform-gcp-control-plane`, whose kebab-case names this module drops.
 - A comment that relies on a Cloud Run behaviour quotes the Google Cloud page that states it.
 - Commit subjects are conventional, `type: summary` (`feat`, `fix`, `chore`, `docs`), with no scope.
 - A user-visible change adds one bullet to `CHANGELOG.md` in the same pull request. `CHANGELOG.md` is the next
