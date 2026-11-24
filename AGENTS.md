@@ -1,7 +1,8 @@
 # Working in this repository
 
 A Terraform module that deploys gatling-ai-server, the MCP server customers self-host to convert JMeter test plans
-into Gatling simulations, on Google Cloud Run. It is published on the Terraform Registry as `gatling/ai-server/gcp`.
+into Gatling simulations, on Google Cloud Run. It is published on the Terraform Registry as `gatling/ai-server/gcp`
+from its first release.
 
 ## Where the settings are
 
