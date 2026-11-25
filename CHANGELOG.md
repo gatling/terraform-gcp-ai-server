@@ -5,3 +5,4 @@
 - Pass any other server setting as an environment variable through `container.environment`.
 - Default to the image `docker.io/gatlingcorp/gatling-ai-server:latest`, with 1 CPU and 2 GiB of memory.
 - Mount no volume: the server keeps nothing across a restart, and the README lists what a restart resets.
+- Search the EcommApp sample by the product name its CSV defines: its Search request read `${product_name}`, which nothing sets, so JMeter and the converted simulation both sent that text as written.
