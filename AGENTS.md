@@ -18,6 +18,7 @@ from its first release.
 | `main.tf` | The run.app URL and the container's environment and secrets |
 | `iam.tf` | The service account and its access to the secrets |
 | `cloud-run.tf` | The Cloud Run service |
+| `registry.tf` | The Artifact Registry remote repository of Docker Hub that an image on Docker Hub is pulled through |
 | `example/` | Every input, with the module from `../` |
 | `samples/EcommApp.zip` | A JMeter plan for a first conversion |
 
@@ -65,6 +66,9 @@ webhook that first publish registers on the repository.
 - A request timeout of `630s`, 60 s above the longest tool call (`GATLING_SERVER_SYNC_TIMEOUT`, `PT9M30S`).
 - `GATLING_SERVER_PUBLIC_BASE_URL` equals the service's run.app URL,
   `https://<name>-<project number>.<region>.run.app`, which `container.environment` cannot override.
+- An image on Docker Hub, by Docker's reading of its name, is pulled through the module's Artifact Registry remote
+  repository of Docker Hub, never named to Cloud Run as is: Cloud Run would fetch it through mirror.gcr.io, which keeps
+  frequently requested images only, with no guarantee.
 - Secrets come only from Secret Manager (`value_source.secret_key_ref`), never as plain values or inputs.
 - The data is ephemeral: the filesystem is in memory and the module mounts no volume. The README says it resets at
   each restart.
