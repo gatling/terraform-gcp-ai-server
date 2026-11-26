@@ -25,7 +25,7 @@ resource "google_cloud_run_v2_service" "server" {
     timeout = "630s"
 
     containers {
-      image = var.container.image
+      image = local.image
 
       ports {
         container_port = 8080

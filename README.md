@@ -10,6 +10,8 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 ## Features
 
 - Deploys a Gatling AI Server as a Cloud Run service with exactly one instance, on its `run.app` URL
+- Pulls the image from Docker Hub through an Artifact Registry remote repository in the service's region, which keeps
+  the last 2 releases (see [Image from Docker Hub](#image-from-docker-hub))
 - Keeps the CPU allocated between requests, so a conversion keeps running, and gives a request 630 s: 60 s more than
   the longest tool call
 - Reads the model API key and the MCP request state key from Secret Manager
@@ -20,8 +22,9 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 
 - Terraform `>= 1.5`
 - Google provider `>= 7.0`
-- An existing Google Cloud project with the Cloud Run Admin, Secret Manager, IAM (to create the service account) and
-  Cloud Resource Manager (to read the project number) APIs enabled
+- An existing Google Cloud project with the Cloud Run Admin, Secret Manager, IAM (to create the service account),
+  Cloud Resource Manager (to read the project number) and Artifact Registry (to create the repository of Docker Hub)
+  APIs enabled
 - An OpenAI-compatible model endpoint, and its API key stored in Secret Manager
 
 > [!IMPORTANT]
@@ -35,7 +38,7 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 
    ```bash
    gcloud services enable run.googleapis.com secretmanager.googleapis.com iam.googleapis.com \
-     cloudresourcemanager.googleapis.com --project=<ProjectId>
+     cloudresourcemanager.googleapis.com artifactregistry.googleapis.com --project=<ProjectId>
    read -rs MODEL_API_KEY   # paste the model endpoint's API key
    printf '%s' "$MODEL_API_KEY" | gcloud secrets create gatling-ai-model-api-key --project=<ProjectId> --data-file=-
    openssl rand -base64 32 | gcloud secrets create gatling-ai-request-state-key --project=<ProjectId> --data-file=-
@@ -96,12 +99,12 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 | `server.model.name`               | Model's name at the provider, `GATLING_MODEL_ENDPOINT_MODEL`                                                                                                                                            | `string`      |                                                  | yes      |
 | `server.model.api_key_secret`     | Name of the Secret Manager secret that holds the model endpoint's API key, `GATLING_MODEL_ENDPOINT_API_KEY`                                                                                             | `string`      |                                                  | yes      |
 | `server.request_state_key_secret` | Name of the Secret Manager secret that holds the request state key, `GATLING_MCP_REQUEST_STATE_KEY`: at least 32 random bytes in base64. Without it, stateless MCP clients are asked no questions        | `string`      | `null`                                           | no       |
-| `container.image`                 | Server image                                                                                                                                                                                            | `string`      | `"docker.io/gatlingcorp/gatling-ai-server:latest"` | no       |
+| `container.image`                 | Server image. An image on Docker Hub is pulled through the module's repository of Docker Hub, any other one as given (see [Image from Docker Hub](#image-from-docker-hub)) | `string`      | `"docker.io/gatlingcorp/gatling-ai-server:latest"` | no       |
 | `container.cpu`                   | CPU limit: `1`, `2`, `4`, `6` or `8`                                                                                                                                                                    | `string`      | `"1"`                                            | no       |
 | `container.memory`                | Memory limit, shared with the in-memory filesystem (see [Data and restarts](#data-and-restarts)), in `Mi` or `Gi`, within Cloud Run's range for the CPU: `512Mi` to `4Gi` for 1 CPU, `512Mi` to `8Gi` for 2, `2Gi` to `16Gi` for 4, `4Gi` to `24Gi` for 6, `4Gi` to `32Gi` for 8 | `string`      | `"2Gi"`                                          | no       |
 | `container.environment`           | Other [server settings](https://docs.gatling.io/ai/server/configuration/), as environment variables: the limits, the logs                                                                               | `map(string)` | `{}`                                             | no       |
 | `deletion_protection`             | Whether Terraform refuses to delete the Cloud Run service                                                                                                                                               | `bool`        | `false`                                          | no       |
-| `labels`                          | Labels to put on the Cloud Run service                                                                                                                                                                  | `map(string)` | `{}`                                             | no       |
+| `labels`                          | Labels to put on the Cloud Run service and the Artifact Registry repository                                                                                                                             | `map(string)` | `{}`                                             | no       |
 
 The secrets are in the `project_id` project. The server reads their `latest` version when it starts, so a new version
 takes effect at the next restart.
@@ -115,6 +118,29 @@ secret there. It cannot set the variables the module sets.
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `url`                   | The server's `run.app` URL, `https://<name>-<project number>.<region>.run.app`, which the module gives the server as `GATLING_SERVER_PUBLIC_BASE_URL`. MCP clients connect to `<url>/mcp` |
 | `service_account_email` | Email of the service account the server runs as                                                                                                                    |
+
+## Image from Docker Hub
+
+Cloud Run fetches a Docker Hub image through Google's cache of Docker Hub, which keeps frequently requested images and
+makes "no guarantee that a particular image will remain cached"
+([Pull cached Docker Hub images](https://docs.cloud.google.com/artifact-registry/docs/pull-cached-dockerhub-images)).
+The server's first release failed to deploy that way, with `Image 'mirror.gcr.io/gatlingcorp/gatling-ai-server:latest' not
+found`. Google says to consider Docker Hub only for "popular container images such as Docker Official Images", and
+recommends an Artifact Registry remote repository for higher availability
+([Deploying container images](https://docs.cloud.google.com/run/docs/deploying)).
+
+So for an image on Docker Hub, the module creates an Artifact Registry remote repository of Docker Hub,
+`<name>-docker-hub`, in the service's region, and Cloud Run pulls the image through it. An image is on Docker Hub when
+its name starts with `docker.io/`, or names no registry, as `gatlingcorp/gatling-ai-server:<Version>` does.
+
+The repository fetches each release from Docker Hub the first time Cloud Run pulls it, and keeps it. Its cleanup
+policies delete all but the last 2 releases once they are a week old, and a deleted release is fetched again at its next
+pull. The last 2 releases take about 370 MiB: Artifact Registry stores 0.5 GiB per billing account for free, then about
+$0.10 per GiB a month ([pricing](https://cloud.google.com/artifact-registry/pricing)). Cloud Run pulls the image from
+the same region at no cost.
+
+An image from any other registry, such as one you copy the image to, is pulled as given, and the module creates no
+repository.
 
 ## Data and restarts
 
@@ -154,8 +180,8 @@ count, so the model token quota starts over.
 terraform destroy
 ```
 
-With `deletion_protection = true`, set it to `false` and apply first. The secrets stay: delete them with
-`gcloud secrets delete`.
+It also deletes the repository of Docker Hub and the images it keeps. With `deletion_protection = true`, set it to
+`false` and apply first. The secrets stay: delete them with `gcloud secrets delete`.
 
 ## Requirements
 
@@ -175,6 +201,7 @@ With `deletion_protection = true`, set it to `false` and apply first. The secret
 | Name                                      | Type        |
 |-------------------------------------------|-------------|
 | `google_cloud_run_v2_service`             | resource    |
+| `google_artifact_registry_repository`     | resource    |
 | `google_service_account`                  | resource    |
 | `google_secret_manager_secret_iam_member` | resource    |
 | `google_project`                          | data source |

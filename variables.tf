@@ -121,7 +121,7 @@ variable "deletion_protection" {
 }
 
 variable "labels" {
-  description = "Labels to put on the Cloud Run service."
+  description = "Labels to put on the Cloud Run service and the Artifact Registry repository."
   type        = map(string)
   default     = {}
 }
