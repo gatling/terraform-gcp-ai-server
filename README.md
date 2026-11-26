@@ -25,6 +25,12 @@ users. Your team's AI assistants reach it over HTTPS and sign in with their Gatl
 - An existing Google Cloud project with the Cloud Run Admin, Secret Manager, IAM (to create the service account),
   Cloud Resource Manager (to read the project number) and Artifact Registry (to create the repository of Docker Hub)
   APIs enabled
+- A Google Cloud identity to run Terraform with, allowed to create, read, update and delete what the module manages:
+  the Cloud Run service, with `run.services.setIamPolicy` to turn off its invoker IAM check; the service account, with
+  `iam.serviceAccounts.actAs` on it; an IAM binding on each secret you name; and, for an image on Docker Hub, the
+  Artifact Registry repository. It also reads the project (`resourcemanager.projects.get`). Owner allows all of it.
+  Editor doesn't: only Owner and Cloud Run Admin can turn off the invoker IAM check
+  ([Managing access](https://docs.cloud.google.com/run/docs/securing/managing-access))
 - An OpenAI-compatible model endpoint, and its API key stored in Secret Manager
 
 > [!IMPORTANT]
