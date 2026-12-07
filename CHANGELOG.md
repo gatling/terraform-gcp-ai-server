@@ -1,10 +1,1 @@
-- Deploy the Gatling AI Server as one Cloud Run service with exactly one instance, CPU always allocated, a 630 s request timeout and a startup probe on `/q/health/ready`.
-- Give the server its run.app URL as `GATLING_SERVER_PUBLIC_BASE_URL`, known before the service exists, and output it as `url`.
-- Read the model API key and the optional MCP request state key from Secret Manager, through a service account granted access to those secrets only.
-- Serve the server publicly with Cloud Run's invoker IAM check disabled instead of an `allUsers` binding: the server itself requires a Gatling Enterprise sign-in.
-- Pass any other server setting as an environment variable through `container.environment`.
-- Default to the image `docker.io/gatlingcorp/gatling-ai-server:latest`, with 1 CPU and 2 GiB of memory.
-- Pull an image on Docker Hub through an Artifact Registry remote repository of Docker Hub in the service's region, which keeps the last 2 releases: Cloud Run fetches Docker Hub images through Google's cache of Docker Hub, which keeps frequently requested images only, with no guarantee.
-- Mount no volume: the server keeps nothing across a restart, and the README lists what a restart resets.
-- Search the EcommApp sample by the product name its CSV defines: its Search request read `${product_name}`, which nothing sets, so JMeter and the converted simulation both sent that text as written.
-- List in the README the permissions of the identity that runs Terraform, and that the basic Editor role lacks them.
+No changes
