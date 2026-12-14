@@ -55,8 +55,17 @@ Run workflow) with the bump type, `minor` for `0.1.0`. It tags `v<version>`, cre
 `CHANGELOG.md` as its notes, then resets `CHANGELOG.md` to `No changes`. A `*-milestone` bump only tags. The first
 time, once `v0.1.0` exists, a person publishes the module on the Terraform Registry by hand, as its
 [publishing page](https://developer.hashicorp.com/terraform/registry/modules/publish) says (Upload, sign in with
-GitHub, select this repository, Publish Module); the Registry then publishes each later `v<version>` tag through the
-webhook that first publish registers on the repository.
+GitHub, select this repository, Publish Module). The same page says that the first publish registers a webhook on
+the repository, which publishes each later `v<version>` tag on the Registry, usually in less than a minute; the
+repository can lack that webhook, so check, after each release, that the Registry lists the new version:
+
+```bash
+curl -fsS https://registry.terraform.io/v1/modules/gatling/ai-server/gcp/versions
+```
+
+When it does not, a few minutes after the tag, a Registry owner signs in to the Registry with GitHub, opens the
+module's page and clicks Resync Module under Manage Module. The page asks for a resync only then, since it syncs every
+version of the module again.
 
 ## Invariants a change must keep
 
